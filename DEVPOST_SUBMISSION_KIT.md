@@ -16,7 +16,15 @@ Safety-critical automotive and robotics subsystems running over QNX Neutrino mic
 
 ## How to Verify
 ```bash
-python -m unittest discover -s tests -v   # 6/6 deterministic tests PASS
+python -m unittest discover -s tests -v   # 8/8 deterministic & CSV trace tests PASS
+python src/qnx_trace_benchmark.py        # Replays CAN/steering/LiDAR telemetry + fault injection
 make                                     # Portable host binary
 make qnx8                                # QNX Neutrino 8.0 x86_64 target (qcc)
 ```
+
+## QNX Global Hackathon Judging Criteria Alignment
+- **Category Target:** `Automotive and Mobility` (or `Developer Tooling and Host Tools`)
+- **Technological Implementation:** Native C11 `qnx_ipc_watchdog.c` (`#ifdef __QNXNTO__` `<sys/neutrino.h>` / `<sys/syspage.h>`) using zero heap allocation, fixed sliding-window latency checks (`ClockCycles()` / `MsgSend`), and monotonic per-channel sequence guards, mirrored 1:1 in `qnx_watchdog.py` + CSV replay CLI (`qnx_trace_benchmark.py`).
+- **Design & UX:** Interactive web cockpit (`https://briantrivo.github.io/qnxguard-rtos/`) paired with 59s 1080p YouTube demo (`https://youtu.be/fY_ov0svy2A`).
+- **Potential Impact:** Catching silent IPC packet drops and jitter drifts across brake, steering, and LiDAR channels microseconds before hard actuator timeouts in autonomous/industrial control loops.
+- **Why QNX:** Soft real-time OSes suffer unbounded preemption jitter; QNX Neutrino's priority-driven microkernel message passing provides deterministic latency envelopes worth guarding at runtime.

@@ -12,12 +12,17 @@ Built for **QNX Global Hackathon** (`https://qnx.devpost.com/`, **$50,000 USD**,
 
 ## Quick Verification
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v   # 8/8 deterministic unit & trace tests PASS
+python src/qnx_trace_benchmark.py        # Replay recorded QNX CAN telemetry trace + fault injection
 ```
-Runs `6/6` deterministic watchdog unit tests (`tests/test_watchdog.py`).
 
 To build the standalone C11 binary:
 ```bash
 make            # portable host CLI (gcc)
 make qnx8       # QNX Neutrino 8.0 x86_64 target (qcc -Vgcc_ntox86_64)
 ```
+
+## Architecture (QNX 8.0 Deterministic Safety Monitor)
+1. **QNX Neutrino Kernel Probes (`src/qnx_ipc_watchdog.c`)**: Zero-allocation sliding-window evaluator tracking `ClockCycles()` / `MsgSend` latency (`msg_send_us <= deadline_us`) and strict monotonic packet sequence continuity per IPC channel (`can-brake-0`, `steer-act-1`, `lidar-sync`).
+2. **Trace Replay & Fault Benchmark (`src/qnx_trace_benchmark.py` + `data/qnx8_can_sample_trace.csv`)**: Replays deterministic CAN/steering/LiDAR telemetry traces and verifies `NOMINAL` -> `DEGRADED` -> `CRITICAL_FAULT` transition boundaries.
+3. **Interactive Telemetry Cockpit (`index.html`)**: Browser-based QNX safety dashboard (`https://briantrivo.github.io/qnxguard-rtos/`).

@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from qnx_watchdog import HeartbeatSample, evaluate_ipc_window
+from qnx_trace_benchmark import run_benchmark
+from qnx_watchdog import HeartbeatSample, evaluate_ipc_window, load_csv_trace
 from simulate_telemetry import run_simulation
 
 
@@ -66,6 +67,22 @@ class TestQnxWatchdog(unittest.TestCase):
         self.assertEqual(res["status"], "NOMINAL")
         self.assertEqual(res["sequenceGaps"], 0)
         self.assertEqual(res["deadlineMisses"], 0)
+
+    def test_csv_trace_ingestion_and_benchmark(self):
+        trace_file = Path(__file__).resolve().parents[1] / "data" / "qnx8_can_sample_trace.csv"
+        samples = load_csv_trace(trace_file)
+        self.assertEqual(len(samples), 8)
+        bench = run_benchmark(trace_file)
+        self.assertEqual(bench["nominal"]["status"], "NOMINAL")
+        self.assertEqual(bench["fault_injected"]["status"], "CRITICAL_FAULT")
+        self.assertEqual(bench["fault_injected"]["deadlineMisses"], 1)
+        self.assertEqual(bench["fault_injected"]["sequenceGaps"], 1)
+
+    def test_negative_latency_is_clamped_to_zero(self):
+        samples = [HeartbeatSample("can-brake-0", 1, -12.5, 500.0, 10.0)]
+        res = evaluate_ipc_window(samples)
+        self.assertEqual(res["maxLatencyUs"], 0.0)
+        self.assertEqual(res["jitterUs"], 0.0)
 
 
 if __name__ == "__main__":

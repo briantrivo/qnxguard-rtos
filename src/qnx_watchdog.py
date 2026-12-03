@@ -6,7 +6,9 @@ designed for QNX Neutrino 8.0 virtual targets (QEMU x86_64 / aarch64).
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass, asdict
+from pathlib import Path
 from typing import Iterable, List
 
 
@@ -76,3 +78,22 @@ def evaluate_ipc_window(samples: Iterable[HeartbeatSample], max_jitter_us: float
         "alerts": alerts,
         "lastChannels": {k: asdict(next(s for s in reversed(items) if s.channel_id == k)) for k in sorted(last_seq)},
     }
+
+
+def load_csv_trace(csv_path: str | Path) -> List[HeartbeatSample]:
+    """Load recorded QNX IPC telemetry samples from a CSV trace file."""
+    path = Path(csv_path)
+    samples: List[HeartbeatSample] = []
+    with path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            samples.append(
+                HeartbeatSample(
+                    channel_id=row["channel_id"].strip(),
+                    seq=int(row["seq"]),
+                    msg_send_us=float(row["msg_send_us"]),
+                    deadline_us=float(row["deadline_us"]),
+                    cpu_load_pct=float(row["cpu_load_pct"]),
+                )
+            )
+    return samples

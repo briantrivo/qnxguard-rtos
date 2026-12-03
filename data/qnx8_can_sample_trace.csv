@@ -1,0 +1,9 @@
+channel_id,seq,msg_send_us,deadline_us,cpu_load_pct
+can-brake-0,101,118.4,500.0,17.5
+can-brake-0,102,126.2,500.0,18.1
+steer-act-1,40,141.0,300.0,21.0
+lidar-sync,12,188.5,800.0,24.4
+can-brake-0,103,121.9,500.0,18.0
+steer-act-1,41,149.3,300.0,21.5
+lidar-sync,13,195.2,800.0,25.1
+can-brake-0,104,132.7,500.0,18.8
