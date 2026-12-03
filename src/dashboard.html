@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNXGuard — RTOS IPC &amp; CAN Telemetry Watchdog</title>
+  <style>
+    :root { --bg: #070d18; --card: #0f192d; --border: #1e3152; --text: #e6f0ff; --muted: #8ea4c8; --green: #2ee59d; --amber: #ffb020; --red: #ff5c5c; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    button { background: #193055; color: #fff; border: 1px solid #2b4e87; border-radius: 6px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #224172; }
+    .pill { padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .NOMINAL { background: rgba(46,229,157,0.16); color: var(--green); border: 1px solid var(--green); }
+    .DEGRADED { background: rgba(255,176,32,0.16); color: var(--amber); border: 1px solid var(--amber); }
+    .CRITICAL_FAULT { background: rgba(255,92,92,0.16); color: var(--red); border: 1px solid var(--red); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .m { background: #091224; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .m span { display: block; font-size: 11px; color: var(--muted); }
+    .m b { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <h2 style="margin:0;">QNXGuard — Neutrino 8.0 RTOS Telemetry Watchdog</h2>
+        <div style="color:var(--muted);font-size:13px;margin-top:4px;">Deterministic MsgSend/ClockCycles Deadline &amp; CAN-Bus Jitter Monitor</div>
+      </div>
+      <div>
+        <button onclick="simulate('nominal')">Nominal Window</button>
+        <button onclick="simulate('jitter')">High-Jitter Spike</button>
+        <button onclick="simulate('fault')">Hard Deadline Fault</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div style="font-weight:700;">Window Verdict</div>
+        <span id="statusPill" class="pill NOMINAL">NOMINAL</span>
+      </div>
+      <div class="metrics">
+        <div class="m"><span>Max Latency</span><b id="maxLat">0 us</b></div>
+        <div class="m"><span>p99 Latency</span><b id="p99Lat">0 us</b></div>
+        <div class="m"><span>Jitter Span</span><b id="jitter">0 us</b></div>
+        <div class="m"><span>Misses / Gaps</span><b id="faults">0 / 0</b></div>
+      </div>
+      <ul id="alerts" style="font-size:13px;color:var(--amber);margin-top:12px;"></ul>
+      <table>
+        <thead><tr><th>IPC Channel</th><th>Seq</th><th>MsgSend (us)</th><th>Deadline (us)</th><th>CPU %</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    function simulate(mode) {
+      const channels = [
+        { id: "can-brake-0", seq: 24, lat: 148.2, dl: 500, cpu: 19.4 },
+        { id: "steer-act-1", seq: 24, lat: 172.6, dl: 300, cpu: 22.1 },
+        { id: "lidar-sync", seq: 24, lat: 191.0, dl: 800, cpu: 24.8 },
+      ];
+      let misses = 0, gaps = 0, minLat = 112.4, alerts = [];
+      if (mode === "jitter") {
+        channels[2].lat = 660.0; channels[2].cpu = 61.2;
+        alerts.push("JITTER_EXCEEDED: measured span 547.6 us > limit 250.0 us.");
+      } else if (mode === "fault") {
+        channels[1].seq = 26; channels[1].lat = 435.0; channels[1].cpu = 89.4;
+        misses = 1; gaps = 2;
+        alerts.push("HARD_DEADLINE_MISS: 1 IPC cycle exceeded channel deadline (steer-act-1: 435.0 us > 300 us).");
+        alerts.push("IPC_SEQ_GAP: detected 2 dropped or out-of-order heartbeat(s).");
+      }
+      const maxLat = Math.max(...channels.map(c => c.lat));
+      const jitter = (maxLat - minLat).toFixed(2);
+      const status = (misses || gaps) ? "CRITICAL_FAULT" : (alerts.length ? "DEGRADED" : "NOMINAL");
+      const pill = document.getElementById("statusPill");
+      pill.textContent = status; pill.className = "pill " + status;
+      document.getElementById("maxLat").textContent = maxLat.toFixed(1) + " us";
+      document.getElementById("p99Lat").textContent = maxLat.toFixed(1) + " us";
+      document.getElementById("jitter").textContent = jitter + " us";
+      document.getElementById("faults").textContent = `${misses} / ${gaps}`;
+      document.getElementById("alerts").innerHTML = (alerts.length ? alerts : ["All RTOS IPC channels within deterministic deadline & jitter limits."]).map(a => `<li>${a}</li>`).join("");
+      document.getElementById("rows").innerHTML = channels.map(c => `<tr><td>${c.id}</td><td>${c.seq}</td><td>${c.lat}</td><td>${c.dl}</td><td>${c.cpu}%</td></tr>`).join("");
+    }
+    simulate("nominal");
+  </script>
+</body>
+</html>

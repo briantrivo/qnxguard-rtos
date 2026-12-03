@@ -1,0 +1,110 @@
+{
+  "nominal": {
+    "status": "NOMINAL",
+    "sampleCount": 72,
+    "deadlineMisses": 0,
+    "sequenceGaps": 0,
+    "maxLatencyUs": 204.79,
+    "p99LatencyUs": 204.67,
+    "jitterUs": 84.74,
+    "alerts": [],
+    "lastChannels": {
+      "can-brake-0": {
+        "channel_id": "can-brake-0",
+        "seq": 24,
+        "msg_send_us": 185.1,
+        "deadline_us": 500.0,
+        "cpu_load_pct": 19.54
+      },
+      "lidar-sync": {
+        "channel_id": "lidar-sync",
+        "seq": 24,
+        "msg_send_us": 142.53,
+        "deadline_us": 800.0,
+        "cpu_load_pct": 28.47
+      },
+      "steer-act-1": {
+        "channel_id": "steer-act-1",
+        "seq": 24,
+        "msg_send_us": 160.4,
+        "deadline_us": 300.0,
+        "cpu_load_pct": 24.6
+      }
+    },
+    "scenario": "nominal"
+  },
+  "jitter": {
+    "status": "DEGRADED",
+    "sampleCount": 72,
+    "deadlineMisses": 0,
+    "sequenceGaps": 0,
+    "maxLatencyUs": 660.0,
+    "p99LatencyUs": 204.79,
+    "jitterUs": 539.95,
+    "alerts": [
+      "JITTER_EXCEEDED: measured span 539.95 us > limit 250.0 us."
+    ],
+    "lastChannels": {
+      "can-brake-0": {
+        "channel_id": "can-brake-0",
+        "seq": 24,
+        "msg_send_us": 185.1,
+        "deadline_us": 500.0,
+        "cpu_load_pct": 19.54
+      },
+      "lidar-sync": {
+        "channel_id": "lidar-sync",
+        "seq": 24,
+        "msg_send_us": 142.53,
+        "deadline_us": 800.0,
+        "cpu_load_pct": 28.47
+      },
+      "steer-act-1": {
+        "channel_id": "steer-act-1",
+        "seq": 24,
+        "msg_send_us": 160.4,
+        "deadline_us": 300.0,
+        "cpu_load_pct": 24.6
+      }
+    },
+    "scenario": "jitter"
+  },
+  "fault": {
+    "status": "CRITICAL_FAULT",
+    "sampleCount": 72,
+    "deadlineMisses": 1,
+    "sequenceGaps": 2,
+    "maxLatencyUs": 435.0,
+    "p99LatencyUs": 204.79,
+    "jitterUs": 314.95,
+    "alerts": [
+      "HARD_DEADLINE_MISS: 1 IPC cycle(s) exceeded channel deadline.",
+      "JITTER_EXCEEDED: measured span 314.95 us > limit 250.0 us.",
+      "IPC_SEQ_GAP: detected 2 dropped or out-of-order heartbeat(s)."
+    ],
+    "lastChannels": {
+      "can-brake-0": {
+        "channel_id": "can-brake-0",
+        "seq": 24,
+        "msg_send_us": 185.1,
+        "deadline_us": 500.0,
+        "cpu_load_pct": 19.54
+      },
+      "lidar-sync": {
+        "channel_id": "lidar-sync",
+        "seq": 24,
+        "msg_send_us": 142.53,
+        "deadline_us": 800.0,
+        "cpu_load_pct": 28.47
+      },
+      "steer-act-1": {
+        "channel_id": "steer-act-1",
+        "seq": 24,
+        "msg_send_us": 160.4,
+        "deadline_us": 300.0,
+        "cpu_load_pct": 24.6
+      }
+    },
+    "scenario": "fault"
+  }
+}

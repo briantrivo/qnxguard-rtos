@@ -1,0 +1,22 @@
+# QNXGuard — Deterministic RTOS IPC & CAN Telemetry Watchdog (`QNX Global Hackathon 2026`)
+
+Built for **QNX Global Hackathon** (`https://qnx.devpost.com/`, **$50,000 USD**, deadline `2026-12-15`).
+
+## Live Interactive Telemetry & Architecture
+- **Live Telemetry Sandbox (GitHub Pages):** `https://briantrivo.github.io/qnxguard-rtos/`
+- **GitHub Repository:** `https://github.com/briantrivo/qnxguard-rtos`
+- **C11 Neutrino 8.0 Core (`src/qnx_ipc_watchdog.c` + `Makefile`):** Deterministic fixed-window `MsgSend` / `ClockCycles()` latency & monotonic sequence continuity analyzer (`__QNXNTO__` + portable host build).
+- **Python Reference Engine (`src/qnx_watchdog.py`) & Simulator (`src/simulate_telemetry.py`):** Evaluates hard deadline misses (`msg_send_us > deadline_us`), p99 latency, jitter envelopes (`max_jitter_us`), and per-channel sequence continuity across `NOMINAL`, `DEGRADED`, `CRITICAL_FAULT`, and `NO_SIGNAL` windows.
+- **Interactive Dashboard (`index.html` -> `src/dashboard.html`):** Browser-playable live telemetry switcher simulating QNX Neutrino CAN-brake, steering actuator, and LiDAR sync IPC channels.
+
+## Quick Verification
+```bash
+python -m unittest discover -s tests -v
+```
+Runs `6/6` deterministic watchdog unit tests (`tests/test_watchdog.py`).
+
+To build the standalone C11 binary:
+```bash
+make            # portable host CLI (gcc)
+make qnx8       # QNX Neutrino 8.0 x86_64 target (qcc -Vgcc_ntox86_64)
+```

@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+demo/frames/
+demo/audio/
+demo/*.mp4
+qnxguard_watchdog
+qnxguard_watchdog_qnx8
