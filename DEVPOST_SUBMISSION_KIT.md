@@ -5,6 +5,7 @@
 - **Hackathon:** QNX Global Hackathon (`https://qnx.devpost.com/`, **$50,000 USD**, Deadline: `2026-12-15`)
 - **GitHub Repository:** `https://github.com/briantrivo/qnxguard-rtos`
 - **Live Interactive Demo (GitHub Pages):** `https://briantrivo.github.io/qnxguard-rtos/`
+- **YouTube Demo Video (1080p Public):** `https://youtu.be/fY_ov0svy2A`
 - **Local 1080p Demo Video:** `d:\AGENT OHANA\solana-bounty-team\hackathon-qnx-2026\demo\qnxguard_demo_1080p.mp4` (`58.45s`, `1.16 MB`)
 
 ## Built With
