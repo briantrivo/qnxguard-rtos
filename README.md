@@ -3,6 +3,7 @@
 Built for **QNX Global Hackathon** (`https://qnx.devpost.com/`, **$50,000 USD**, deadline `2026-12-15`).
 
 ## Live Interactive Telemetry & Architecture
+- **Devpost Submission (`QNX Global Hackathon`):** `https://devpost.com/software/qnxguard-z7k4bu`
 - **Live Telemetry Sandbox (GitHub Pages):** `https://briantrivo.github.io/qnxguard-rtos/`
 - **YouTube 1080p Demo (Public):** `https://youtu.be/fY_ov0svy2A`
 - **GitHub Repository:** `https://github.com/briantrivo/qnxguard-rtos`

@@ -3,6 +3,7 @@
 - **Project Name:** QNXGuard
 - **Tagline:** Deterministic QNX Neutrino 8.0 IPC heartbeat & CAN deadline-miss watchdog with live telemetry dashboard.
 - **Hackathon:** QNX Global Hackathon (`https://qnx.devpost.com/`, **$50,000 USD**, Deadline: `2026-12-15`)
+- **Submitted Devpost URL (`#1333588`, `Automotive & Mobility`):** `https://devpost.com/software/qnxguard-z7k4bu`
 - **GitHub Repository:** `https://github.com/briantrivo/qnxguard-rtos`
 - **Live Interactive Demo (GitHub Pages):** `https://briantrivo.github.io/qnxguard-rtos/`
 - **YouTube Demo Video (1080p Public):** `https://youtu.be/fY_ov0svy2A`
